@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instant Garage Door Quote</title>
+<style>
+  /* ============ THEME: edit CONFIG in the script below to rebrand ============ */
+  :root{
+    --accent:#c8461e;
+    --accent-dark:#a3380f;
+    --ink:#1c1917;
+    --muted:#6b6560;
+    --line:#e7e2dc;
+    --bg:#faf8f5;
+    --card:#ffffff;
+    --ok:#157347;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5;
+    padding:24px 16px; display:flex; justify-content:center;
+  }
+  .widget{width:100%; max-width:560px}
+  .demo-badge{
+    display:inline-block; font-size:11px; font-weight:600; letter-spacing:.06em;
+    text-transform:uppercase; color:var(--muted); border:1px solid var(--line);
+    padding:3px 9px; border-radius:99px; margin-bottom:12px; background:var(--card);
+  }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:0 1px 3px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.05); overflow:hidden;
+  }
+  .head{
+    padding:22px 24px; border-bottom:1px solid var(--line);
+    background:linear-gradient(135deg,var(--accent),var(--accent-dark)); color:#fff;
+  }
+  .head h1{font-size:19px; font-weight:700; letter-spacing:-.01em}
+  .head p{font-size:13px; opacity:.9; margin-top:3px}
+  .body{padding:22px 24px}
+
+  .steps{display:flex; gap:6px; margin-bottom:20px}
+  .steps .dot{flex:1; height:4px; border-radius:99px; background:var(--line)}
+  .steps .dot.active{background:var(--accent)}
+
+  label.field{display:block; margin-bottom:16px}
+  .field > span{display:block; font-size:13px; font-weight:600; margin-bottom:7px}
+  .hint{font-weight:400; color:var(--muted)}
+
+  .opts{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .opts.three{grid-template-columns:1fr 1fr 1fr}
+  .opt{
+    border:1.5px solid var(--line); border-radius:10px; padding:11px 12px; cursor:pointer;
+    font-size:14px; background:var(--card); transition:.12s; text-align:center; font-weight:500;
+    display:flex; align-items:center; justify-content:center; min-height:46px;
+  }
+  .opt:hover{border-color:#cbbfae}
+  .opt.sel{border-color:var(--accent); background:#fdf1ec; color:var(--accent-dark); font-weight:600}
+
+  input[type=text],input[type=tel],input[type=email],input[type=date],select,textarea{
+    width:100%; padding:11px 12px; font-size:15px; font-family:inherit; color:var(--ink);
+    border:1.5px solid var(--line); border-radius:10px; background:var(--card); outline:none;
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+  textarea{resize:vertical; min-height:62px}
+  .row{display:flex; gap:10px}
+  .row > *{flex:1}
+
+  .estimate{
+    margin:4px 0 20px; padding:18px 20px; border-radius:12px;
+    background:#f3f8f4; border:1px solid #cfe6d6; text-align:center;
+  }
+  .estimate .lbl{font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--ok)}
+  .estimate .val{font-size:30px; font-weight:800; margin:4px 0 2px; letter-spacing:-.02em}
+  .estimate .fine{font-size:12px; color:var(--muted)}
+
+  button.cta{
+    width:100%; padding:14px; font-size:16px; font-weight:700; color:#fff; cursor:pointer;
+    background:var(--accent); border:none; border-radius:11px; transition:.12s;
+  }
+  button.cta:hover{background:var(--accent-dark)}
+  button.cta:disabled{opacity:.45; cursor:not-allowed}
+  button.ghost{
+    width:100%; padding:12px; font-size:14px; font-weight:600; color:var(--muted); cursor:pointer;
+    background:none; border:none; margin-top:8px;
+  }
+  button.ghost:hover{color:var(--ink)}
+
+  .hidden{display:none}
+
+  .confirm{text-align:center; padding:12px 4px}
+  .check{width:56px; height:56px; border-radius:50%; background:#f3f8f4; border:2px solid var(--ok);
+    display:flex; align-items:center; justify-content:center; margin:0 auto 14px; font-size:28px; color:var(--ok)}
+  .confirm h2{font-size:20px; margin-bottom:6px}
+  .confirm p{color:var(--muted); font-size:14px; margin-bottom:16px}
+  .summary{
+    text-align:left; background:var(--bg); border:1px solid var(--line); border-radius:11px;
+    padding:14px 16px; font-size:14px; margin-bottom:16px;
+  }
+  .summary .line{display:flex; justify-content:space-between; gap:12px; padding:4px 0}
+  .summary .line span:first-child{color:var(--muted)}
+  .summary .line span:last-child{font-weight:600; text-align:right}
+  .owner-note{font-size:12px; color:var(--muted); background:#fff8e6; border:1px solid #f0e2b8;
+    border-radius:9px; padding:10px 12px; margin-top:4px}
+  .foot{text-align:center; font-size:12px; color:var(--muted); margin-top:14px}
+  .foot a{color:var(--accent-dark)}
+</style>
+</head>
+<body>
+<div class="widget">
+  <span class="demo-badge">Demo · built by Sid Das</span>
+  <div class="card">
+    <div class="head">
+      <h1 id="bizName">Your Garage Door Co.</h1>
+      <p id="bizTag">Get an instant estimate &amp; book in under a minute</p>
+    </div>
+    <div class="body">
+      <div class="steps">
+        <div class="dot active" id="d1"></div>
+        <div class="dot" id="d2"></div>
+        <div class="dot" id="d3"></div>
+      </div>
+
+      <!-- STEP 1: service + details -->
+      <div id="step1">
+        <label class="field">
+          <span>What do you need?</span>
+          <div class="opts" id="serviceOpts"></div>
+        </label>
+        <div id="detailFields"></div>
+        <div class="estimate" id="estimateBox">
+          <div class="lbl">Estimated range</div>
+          <div class="val" id="estVal">—</div>
+          <div class="fine">Ballpark only · exact price confirmed on-site, free</div>
+        </div>
+        <button class="cta" id="toStep2" disabled>Continue to booking →</button>
+      </div>
+
+      <!-- STEP 2: booking -->
+      <div id="step2" class="hidden">
+        <label class="field"><span>Full name</span><input type="text" id="cName" placeholder="Jane Smith"></label>
+        <div class="row">
+          <label class="field"><span>Phone</span><input type="tel" id="cPhone" placeholder="(732) 555-0123"></label>
+          <label class="field"><span>Email</span><input type="email" id="cEmail" placeholder="jane@email.com"></label>
+        </div>
+        <label class="field"><span>Service address</span><input type="text" id="cAddr" placeholder="12 Main St, Edison, NJ"></label>
+        <div class="row">
+          <label class="field"><span>Preferred date</span><input type="date" id="cDate"></label>
+          <label class="field"><span>Time window</span>
+            <select id="cTime">
+              <option>Morning (8–12)</option>
+              <option>Afternoon (12–4)</option>
+              <option>Evening (4–7)</option>
+              <option>As soon as possible</option>
+            </select>
+          </label>
+        </div>
+        <label class="field"><span>Notes <span class="hint">(optional)</span></span><textarea id="cNotes" placeholder="Anything we should know?"></textarea></label>
+        <button class="cta" id="submitBtn">Request my appointment</button>
+        <button class="ghost" id="backBtn">← Back to estimate</button>
+      </div>
+
+      <!-- STEP 3: confirmation -->
+      <div id="step3" class="hidden">
+        <div class="confirm">
+          <div class="check">✓</div>
+          <h2>Request sent!</h2>
+          <p id="confirmSub">Thanks — someone will reach out shortly to confirm.</p>
+          <div class="summary" id="summaryBox"></div>
+          <button class="cta" id="mailBtn">Email this request to the shop</button>
+          <div class="owner-note" id="ownerNote"></div>
+        </div>
+      </div>
+
+      <div class="foot">Powered by a tool from <strong>Sid Das</strong> · demo prototype</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ======================= CONFIG — edit to rebrand ======================= */
+const CONFIG = {
+  businessName: "Your Garage Door Co.",
+  tagline: "Get an instant estimate & book in under a minute",
+  phone: "(732) 555-0100",
+  email: "owner@yourgaragedoorco.com",   // <- where leads get emailed
+  serviceArea: "Edison, NJ & Middlesex County"
+};
+
+/* Pricing model (ballpark NJ ranges). Edit freely per business. */
+const SERVICES = {
+  install: { label:"New door install", repair:false },
+  repair:  { label:"Repair",           repair:true  },
+  opener:  { label:"Opener install",   repair:false },
+  tuneup:  { label:"Tune-up",          repair:false }
+};
+
+const INSTALL = {
+  size:   { single:[700,1200], double:[1200,2000] },
+  material:{ steel:1.0, insulated:1.35, carriage:1.85, glass:2.4 },
+  windows:[150,350],
+  opener:[400,650]
+};
+const REPAIR = {
+  spring:[180,350], track:[150,300], opener:[120,300], panel:[250,600], noisy:[90,180],
+  emergency:[75,150]
+};
+const OPENER = { base:[400,650], smart:[100,200] };
+const TUNEUP = [120,200];
+
+/* ======================= STATE ======================= */
+let state = { service:null, details:{}, low:0, high:0 };
+
+/* ======================= RENDER HELPERS ======================= */
+const $ = s => document.querySelector(s);
+document.getElementById('bizName').textContent = CONFIG.businessName;
+document.getElementById('bizTag').textContent = CONFIG.tagline;
+document.title = CONFIG.businessName + " · Instant Quote";
+
+function optBtns(containerSel, items, onPick, cols){
+  const c = $(containerSel);
+  c.className = "opts" + (cols===3?" three":"");
+  c.innerHTML = "";
+  items.forEach(it=>{
+    const b = document.createElement('div');
+    b.className = "opt"; b.textContent = it.label; b.dataset.val = it.val;
+    b.onclick = ()=>{ [...c.children].forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); onPick(it.val); };
+    c.appendChild(b);
+  });
+}
+
+/* service picker */
+optBtns('#serviceOpts', Object.entries(SERVICES).map(([val,s])=>({val,label:s.label})), pickService);
+
+function pickService(val){
+  state.service = val; state.details = {};
+  renderDetails(val);
+  calc();
+}
+
+function renderDetails(val){
+  const d = $('#detailFields'); d.innerHTML = "";
+  const mk = (title, items, key, cols) => {
+    const wrap = document.createElement('label'); wrap.className="field";
+    wrap.innerHTML = `<span>${title}</span>`;
+    const box = document.createElement('div'); box.id = "opt_"+key; wrap.appendChild(box);
+    d.appendChild(wrap);
+    optBtns('#opt_'+key, items, v=>{ state.details[key]=v; calc(); }, cols);
+  };
+  if(val==='install'){
+    mk("Door size", [{val:'single',label:'Single (1 car)'},{val:'double',label:'Double (2 car)'}], 'size');
+    mk("Style / material", [
+      {val:'steel',label:'Basic steel'},{val:'insulated',label:'Insulated steel'},
+      {val:'carriage',label:'Carriage / wood-look'},{val:'glass',label:'Full-view glass'}], 'material');
+    mk("Add windows?", [{val:'no',label:'No'},{val:'yes',label:'Yes'}], 'windows');
+    mk("Include new opener?", [{val:'no',label:'No'},{val:'yes',label:'Yes'}], 'opener');
+  } else if(val==='repair'){
+    mk("What's wrong?", [
+      {val:'spring',label:'Broken spring'},{val:'track',label:'Cables / off-track'},
+      {val:'opener',label:'Opener issue'},{val:'panel',label:'Damaged panel'},
+      {val:'noisy',label:'Noisy / tune'}], 'issue', 3);
+    mk("Urgency", [{val:'standard',label:'Standard'},{val:'emergency',label:'Emergency / same-day'}], 'urgency');
+  } else if(val==='opener'){
+    mk("Opener type", [{val:'standard',label:'Standard'},{val:'smart',label:'Smart / Wi-Fi'}], 'type');
+  } else if(val==='tuneup'){
+    const note = document.createElement('p'); note.className="hint"; note.style.margin="2px 0 14px";
+    note.textContent = "Full safety inspection, lube, balance & hardware check.";
+    d.appendChild(note);
+  }
+}
+
+/* ======================= PRICING ======================= */
+function calc(){
+  let lo=0, hi=0, ready=false;
+  const s = state.service, det = state.details;
+  if(s==='install'){
+    if(det.size && det.material){
+      const base = INSTALL.size[det.size]; const m = INSTALL.material[det.material];
+      lo = base[0]*m; hi = base[1]*m;
+      if(det.windows==='yes'){ lo+=INSTALL.windows[0]; hi+=INSTALL.windows[1]; }
+      if(det.opener==='yes'){ lo+=INSTALL.opener[0]; hi+=INSTALL.opener[1]; }
+      ready = true;
+    }
+  } else if(s==='repair'){
+    if(det.issue){
+      const r = REPAIR[det.issue]; lo=r[0]; hi=r[1];
+      if(det.urgency==='emergency'){ lo+=REPAIR.emergency[0]; hi+=REPAIR.emergency[1]; }
+      ready = true;
+    }
+  } else if(s==='opener'){
+    if(det.type){
+      lo=OPENER.base[0]; hi=OPENER.base[1];
+      if(det.type==='smart'){ lo+=OPENER.smart[0]; hi+=OPENER.smart[1]; }
+      ready = true;
+    }
+  } else if(s==='tuneup'){
+    lo=TUNEUP[0]; hi=TUNEUP[1]; ready=true;
+  }
+  state.low=Math.round(lo); state.high=Math.round(hi);
+  const money = n => "$"+n.toLocaleString();
+  $('#estVal').textContent = ready ? money(state.low)+" – "+money(state.high) : "—";
+  $('#toStep2').disabled = !ready;
+}
+
+/* ======================= NAV ======================= */
+$('#toStep2').onclick = ()=>{ show(2); };
+$('#backBtn').onclick = ()=>{ show(1); };
+
+function show(step){
+  $('#step1').classList.toggle('hidden', step!==1);
+  $('#step2').classList.toggle('hidden', step!==2);
+  $('#step3').classList.toggle('hidden', step!==3);
+  $('#d1').classList.toggle('active', step>=1);
+  $('#d2').classList.toggle('active', step>=2);
+  $('#d3').classList.toggle('active', step>=3);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ======================= SUBMIT ======================= */
+function serviceSummary(){
+  const s=state.service, d=state.details;
+  const map={single:'Single',double:'Double',steel:'basic steel',insulated:'insulated steel',
+    carriage:'carriage/wood-look',glass:'full-view glass',spring:'broken spring',track:'cables/off-track',
+    opener:'opener issue',panel:'damaged panel',noisy:'noisy/tune',standard:'standard',
+    emergency:'emergency',smart:'smart/Wi-Fi'};
+  if(s==='install') return `New ${map[d.size]||''} door, ${map[d.material]||''}`+
+    (d.windows==='yes'?', +windows':'')+(d.opener==='yes'?', +opener':'');
+  if(s==='repair') return `Repair: ${map[d.issue]||''}`+(d.urgency==='emergency'?' (emergency)':'');
+  if(s==='opener') return `Opener install (${map[d.type]||''})`;
+  if(s==='tuneup') return 'Tune-up / inspection';
+  return '';
+}
+
+$('#submitBtn').onclick = ()=>{
+  const name=$('#cName').value.trim(), phone=$('#cPhone').value.trim(), email=$('#cEmail').value.trim();
+  if(!name||!phone){ alert('Please add your name and phone so we can confirm.'); return; }
+  const money=n=>"$"+n.toLocaleString();
+  const date=$('#cDate').value||'(flexible)', time=$('#cTime').value, addr=$('#cAddr').value.trim()||'(not given)', notes=$('#cNotes').value.trim();
+  const rows=[
+    ['Service', serviceSummary()],
+    ['Estimate', money(state.low)+' – '+money(state.high)],
+    ['Name', name],['Phone', phone],['Email', email||'(none)'],
+    ['Address', addr],['Preferred', date+' · '+time]
+  ];
+  if(notes) rows.push(['Notes', notes]);
+  $('#summaryBox').innerHTML = rows.map(r=>`<div class="line"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
+  $('#confirmSub').textContent = `Thanks ${name.split(' ')[0]} — ${CONFIG.businessName} will reach out to confirm your ${time.toLowerCase()} slot.`;
+  $('#ownerNote').innerHTML = `<strong>For the business owner:</strong> in the live version this lead is emailed & texted to you instantly (via a backend + Twilio), so you never miss it. This demo uses the button above.`;
+
+  // build mailto (stand-in for backend)
+  const subject = encodeURIComponent(`New appointment request — ${name}`);
+  const bodyLines = rows.map(r=>`${r[0]}: ${r[1]}`).join('%0D%0A');
+  $('#mailBtn').onclick = ()=>{ window.location.href = `mailto:${CONFIG.email}?subject=${subject}&body=${bodyLines}`; };
+
+  show(3);
+};
+</script>
+</body>
+</html>
